@@ -4,23 +4,13 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      STUDY_DB_PATH: /app/backend/study.sqlite3
+      STUDY_DB_PATH: /app/backend-data/study.sqlite3
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
       - type: bind
-        source: ./backend/study.sqlite3
-        target: /app/backend/study.sqlite3
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ./backend/study.sqlite3.bak
-        target: /app/backend/study.sqlite3.bak
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ./backend/backups
-        target: /app/backend/backups
+        source: ./backend
+        target: /app/backend-data
         bind:
           create_host_path: false
     healthcheck:

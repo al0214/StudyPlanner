@@ -68,17 +68,15 @@
 - `frontend/vite.config.js`: API 프록시 대상을 환경변수로 설정하고 컨테이너 외부 접속 허용
 - `README.md`: Docker Compose 실행 안내
 
-DB와 백업은 컨테이너 내부 볼륨이 아니라 로컬 파일·폴더를 바인드 마운트:
+호스트의 `backend/` 디렉터리를 컨테이너의 `/app/backend-data`에 바인드 마운트하고 `STUDY_DB_PATH`를 해당 위치로 설정한다. DB와 `.bak` 파일이 clone 환경에 아직 없어도 개별 파일 마운트 오류 없이 시작되며, DB 및 백업은 호스트의 `backend/` 폴더에 보존된다.
 
-- `backend/study.sqlite3`
-- `backend/study.sqlite3.bak`
-- `backend/backups/`
+백엔드 이미지 빌드 시 `poetry install --only main --no-root`를 실행하고, 컨테이너 시작 명령은 `poetry run uvicorn ...`이다.
 
 실행 및 종료:
 
 ```bash
 # 프로젝트 루트에서 빌드 후 두 서비스를 함께 실행
-docker compose up --build
+docker compose up --build -d
 
 # 실행 중인 터미널에서 종료
 Ctrl+C
@@ -101,7 +99,7 @@ docker compose down
 - Vite 빌드에서 번들 크기 500KB 초과 경고가 있으나 빌드 실패는 아님
 - Docker Compose 백엔드·프런트엔드 실행 및 API 헬스체크 통과
 - 개발 서버 주소: <http://localhost:5173>, API 문서: <http://localhost:8000/docs>
-- 현재 상태: Docker Compose 컨테이너 종료 완료(`docker compose ps`에 실행 중 서비스 없음). 로컬 SQLite와 백업 파일은 유지.
+- 현재 Compose 상태: 두 서비스가 실행 중이며 백엔드 헬스체크 및 프런트엔드 응답을 확인. SQLite 파일이 없어도 `backend/` 마운트 폴더에 새로 생성되도록 구성.
 
 ## 실행 시 참고
 

@@ -79,17 +79,19 @@ Docker Desktop이 실행 중인 상태에서 프로젝트 루트에서 실행합
 
 ```bash
 # 빌드 후 백엔드와 프런트엔드를 함께 시작
-docker compose up --build
+docker compose up --build -d
 
-# 종료: 위 명령을 실행한 터미널에서 Ctrl+C
-# 또는 백그라운드 실행 시
+# 로그 확인
+docker compose logs -f
+
+# 종료
 docker compose down
 ```
 
 - 앱: <http://localhost:5173>
 - API 문서: <http://localhost:8000/docs>
-- SQLite DB는 `backend/study.sqlite3`를 컨테이너에 바인드 마운트하므로 컨테이너를 종료·삭제해도 기존 데이터가 유지됩니다.
-- 백업 파일과 백업 폴더도 각각 `backend/study.sqlite3.bak`, `backend/backups/`에 로컬 저장됩니다.
+- 백엔드 이미지 빌드 때 `poetry install --only main --no-root`를 실행하고, 서버는 `poetry run uvicorn ...`으로 시작합니다.
+- 호스트의 `backend/` 폴더를 컨테이너의 `/app/backend-data`에 바인드 마운트하고 DB 경로를 `/app/backend-data/study.sqlite3`로 설정합니다. DB와 백업 파일(`study.sqlite3.bak`, `backups/`)은 로컬의 `backend/`에 저장되어 컨테이너를 종료·삭제해도 유지됩니다. DB 파일이 아직 없는 새 clone에서도 SQLite가 마운트된 폴더 안에 생성하므로 `.bak` 파일이 없어도 Compose가 시작됩니다.
 - 기존 로컬 서버가 8000 또는 5173 포트를 사용 중이면 먼저 종료하거나, 예를 들어 `API_PORT=8001 FRONTEND_PORT=5174 docker compose up --build`로 포트를 바꿔 실행하세요.
 
 ## 테스트
