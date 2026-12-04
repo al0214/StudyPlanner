@@ -1,0 +1,47 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      STUDY_DB_PATH: /app/backend/study.sqlite3
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ./backend/study.sqlite3
+        target: /app/backend/study.sqlite3
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./backend/study.sqlite3.bak
+        target: /app/backend/study.sqlite3.bak
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./backend/backups
+        target: /app/backend/backups
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
